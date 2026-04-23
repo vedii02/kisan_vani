@@ -1,0 +1,86 @@
+# version: '3.8'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: kisan_ai_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: kisan_ai
+    ports:
+      - "3307:3306"   # Localhost:Container
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - kisan_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # phpMyAdmin (optional)
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: kisan_ai_phpmyadmin
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8081:80"    # Localhost:Container
+    depends_on:
+      - db
+    networks:
+      - kisan_network
+
+  # FastAPI Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kisan_ai_backend
+    env_file:
+      - ./backend/.env   # All keys (OpenAI, Pinecone, Twilio, BASE_URL)
+    ports:
+      - "8002:8002"      # Localhost:Container for API
+    volumes:
+      - ./backend:/app
+      - ./backend/app/uploads/pdfs:/app/app/uploads/pdfs
+      - backend_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - kisan_network
+    command: bash -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8002 --reload"
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kisan_ai_frontend
+    environment:
+      REACT_APP_API_URL: http://localhost:8002   # API URL for frontend
+    ports:
+      - "3002:3000"     # Localhost:Container
+    volumes:
+      - ./frontend/src:/app/src
+      - frontend_node_modules:/app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - kisan_network
+    stdin_open: true
+    tty: true
+
+volumes:
+  db_data:
+  backend_data:
+  frontend_node_modules:
+
+networks:
+  kisan_network:
+    driver: bridge

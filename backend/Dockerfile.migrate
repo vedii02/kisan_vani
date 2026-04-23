@@ -1,0 +1,18 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y gcc && rm -rf /var/lib/apt/lists/*
+
+# Copy minimal requirements  
+COPY requirements-minimal.txt .
+
+# Install Python dependencies (without torch, transformers)
+RUN pip install --no-cache-dir -r requirements-minimal.txt
+
+# Copy app code
+COPY . .
+
+# Run migrations only
+CMD ["sh", "-c", "alembic upgrade head && echo 'Tables created successfully!'"]

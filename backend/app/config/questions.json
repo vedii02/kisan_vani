@@ -1,0 +1,48 @@
+[
+  {
+    "id": 0,
+    "question": "Namaste! Mein Kisanvani se bol rahi hoon. Kripaya apna naam bataiye.",
+    "field": "name",
+    "type": "text"
+  },
+  {
+    "id": 1,
+    "question": "Aap kis gaon mein rehte hain?",
+    "field": "village",
+    "type": "text"
+  },
+  {
+    "id": 2,
+    "question": "Aap kis jile se hain?",
+    "field": "district",
+    "type": "text"
+  },
+  {
+    "id": 3,
+    "question": "Aap konse state se hain?",
+    "field": "state",
+    "type": "text"
+  },
+  {
+    "id": 4,
+    "question": "Aapke paas kitne acre ki zameen hai?",
+    "field": "land_in_acres",
+    "type": "number"
+  },
+  {
+    "id": 5,
+    "question": "Aapne kaunsi fasal lagai hai?",
+    "field": "crop_type",
+    "type": "text"
+  },
+  {
+    "id": 6,
+    "question": "Apni samasya batayiye?",
+    "field": "problem",
+    "type": "text"
+  }
+]
+
+
+
+
